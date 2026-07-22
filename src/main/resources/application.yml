@@ -1,0 +1,102 @@
+server:
+  port: 8899
+
+spring:
+  application:
+    name: wechat-bot-demo
+  devtools:
+    restart:
+      # 启用自动重启（classpath 变化时自动 reload）
+      enabled: true
+    livereload:
+      enabled: false
+
+# ============================================
+# OpenILink / 微信 Clawbot (iLink 协议) 配置
+# ============================================
+openilink:
+  # 是否启用 Bot 长轮询
+  enabled: true
+  # iLink 服务地址（腾讯官方服务器）
+  base-url: https://ilinkai.weixin.qq.com
+  # Bot Token（扫码登录后获得，持久化后可复用）
+  bot-token: "e3c015a0ecef@im.bot:0600004092f9c56d54771e8c47900649cedc30"
+  # Bot ID（扫码登录后获得）
+  ilink-bot-id: "e3c015a0ecef@im.bot"
+  # 长轮询超时时间（毫秒），默认 35 秒
+  long-polling-timeout-ms: 35000
+  # 请求重试间隔（秒）
+  retry-interval-seconds: 5
+  # 最大连续失败次数（超过后暂停 30 分钟）
+  max-failure-count: 3
+  # 会话暂停时间（分钟），对应 errcode=-14
+  pause-on-session-expired-minutes: 60
+
+# 自动回复配置
+bot:
+  # 固定回复内容（大模型不可用时的兜底回复）
+  reply-text: "你好！我已收到你的消息。\n这是来自 OpenILink Bot 的自动回复。"
+  # 大模型失败时是否使用固定回复兜底（false = 只做智能回复，失败时静默不回复）
+  fallback-enabled: false
+  # 是否打印收到的消息到控制台
+  log-message-to-console: true
+  # 是否发送"正在输入"状态
+  send-typing: true
+  # 语音回复模式: voice-only(仅对语音消息回复语音) / always(始终附带语音回复) / never(从不发送语音)
+  voice-reply-mode: "voice-only"
+  # 音频 URL 前缀（bore 公网隧道，无需注册/点击）
+  audio-base-url: "http://bore.pub:47718"
+
+# ============================================
+# 大模型 (LLM) 配置 —— OpenAI 兼容接口
+# ============================================
+llm:
+  # 是否启用大模型回复
+  enabled: true
+  # API 密钥
+  api-key: "sk-hrwljfkshmullbenqicmfufmdasnagqawryddotccbbyssgm"
+  # API 地址（SiliconFlow / OpenAI 兼容）
+  base-url: "https://api.siliconflow.cn/v1"
+  # 模型名称（Qwen2.5-32B 支持 Function Calling，比 DeepSeek-V3 快 2 倍）
+  model: "Qwen/Qwen2.5-32B-Instruct"
+  # 系统提示词（设定 Bot 人设）
+  system-prompt: "你是一个友好的微信助手，请用简洁、自然的中文回复用户。回答尽量控制在200字以内，语气亲切。你可以使用工具查询天气等实时信息。"
+  # 请求超时（秒）
+  timeout-seconds: 60
+  # 最大输出 Token 数
+  max-tokens: 1024
+  # 温度参数 (0.0-2.0)，越高回复越随机
+  temperature: 0.7
+
+  # --- 语音识别 (ASR) ---
+  # 收到语音消息后自动转文字再交给大模型
+  asr-enabled: true
+  # ASR 模型 (SiliconFlow: FunAudioLLM/SenseVoiceSmall)
+  asr-model: "FunAudioLLM/SenseVoiceSmall"
+
+  # --- 语音合成 (TTS) ---
+  # 是否将文字回复转为语音发送（需要先上传音频文件到 iLink）
+  tts-enabled: true
+  # TTS 模型 (SiliconFlow: FunAudioLLM/CosyVoice2-0.5B，支持中英文)
+  tts-model: "FunAudioLLM/CosyVoice2-0.5B"
+  # TTS 音色 (CosyVoice2: alex男声 / david男声 / anna女声 / bella女声)
+  tts-voice: "FunAudioLLM/CosyVoice2-0.5B:alex"
+  # TTS 语速 (0.25-4.0)
+  tts-speed: 1.0
+
+# ============================================
+# 天气 API 配置（Function Calling 工具）
+# ============================================
+weather:
+  # 天气 API 密钥（WeatherAPI.com 或其他兼容服务）
+  api-key: "3e51808307b64688bf431341261607"
+  # API 基础地址
+  base-url: "https://api.weatherapi.com/v1"
+  # 请求超时（秒）
+  timeout-seconds: 10
+
+# 日志
+logging:
+  level:
+    com.example.wechatbot: DEBUG
+    com.openilink: DEBUG

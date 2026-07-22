@@ -1,0 +1,15 @@
+com\example\wechatbot\service\ConversationHistory$1.class
+com\example\wechatbot\service\BotService$RawMessage.class
+com\example\wechatbot\service\LlmService.class
+com\example\wechatbot\tool\WeatherService.class
+com\example\wechatbot\service\ConversationHistory$Message.class
+com\example\wechatbot\tool\ToolDefinition.class
+com\example\wechatbot\service\SpeechService.class
+com\example\wechatbot\tool\ToolRegistry.class
+com\example\wechatbot\config\WeatherProperties.class
+com\example\wechatbot\service\ConversationHistory$ToolCall.class
+com\example\wechatbot\tool\ToolExecutor.class
+com\example\wechatbot\config\LlmProperties.class
+com\example\wechatbot\service\ConversationHistory.class
+com\example\wechatbot\tool\ToolDefinition$ToolDefinitionBuilder.class
+com\example\wechatbot\service\LlmService$RateLimitException.class

@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>微信 ClawBot 扫码登录</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+         background: #f0f0f0; display: flex; justify-content: center;
+         align-items: center; min-height: 100vh; }
+  .card { background: #fff; border-radius: 16px; padding: 40px; box-shadow: 0 4px 24px rgba(0,0,0,0.12);
+          text-align: center; max-width: 420px; width: 90%; }
+  h2 { color: #333; margin-bottom: 4px; }
+  .sub { color: #999; font-size: 14px; margin-bottom: 24px; }
+  .qr-box { border: 3px solid #07c160; border-radius: 12px; padding: 12px;
+             display: inline-block; margin-bottom: 20px; }
+  .qr-box img { width: 220px; height: 220px; display: block; }
+  .status { font-size: 18px; font-weight: 600; padding: 14px 24px; border-radius: 8px;
+            display: inline-flex; align-items: center; gap: 10px; min-width: 220px; justify-content: center; }
+  .wait   { background: #fff8e1; color: #f57f17; }
+  .scaned { background: #e3f2fd; color: #1565c0; }
+  .confirmed { background: #e8f5e9; color: #2e7d32; }
+  .expired { background: #ffebee; color: #c62828; }
+  .spinner { width: 22px; height: 22px; border: 3px solid #ccc;
+             border-top-color: #07c160; border-radius: 50%; animation: spin 0.7s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .info { margin-top: 16px; text-align: left; font-size: 13px; color: #555; line-height: 1.8; padding: 16px; background: #f9f9f9; border-radius: 8px; }
+  .info code { background: #e8e8e8; padding: 2px 8px; border-radius: 4px; font-size: 12px; word-break: break-all; display: block; margin: 4px 0; }
+</style>
+</head>
+<body>
+<div class="card">
+  <h2>🟢 微信 ClawBot 扫码登录</h2>
+  <p class="sub">打开手机微信 → 扫一扫 → 确认登录</p>
+  <div class="qr-box">
+    <img src="https://liteapp.weixin.qq.com/q/7GiQu1?qrcode=2c3241cddfccddd2b7d66fb1fed4d825&bot_type=3"
+         alt="微信扫码登录二维码" id="qrImg">
+  </div>
+  <div class="status wait" id="statusBox">
+    <div class="spinner" id="spinner"></div>
+    <span id="statusText">等待扫码中...</span>
+  </div>
+  <div class="info" id="infoBox" style="display:none"></div>
+</div>
+
+<script>
+const QRCODE = '2c3241cddfccddd2b7d66fb1fed4d825';
+const STATUS_URL = 'https://ilinkai.weixin.qq.com/ilink/bot/get_qrcode_status?qrcode=' + QRCODE;
+
+const statusMap = {
+  'wait':      { cls:'wait',      text:'等待扫码中...' },
+  'scaned':    { cls:'scaned',    text:'已扫码，请在手机上确认 ✅' },
+  'confirmed': { cls:'confirmed', text:'🎉 登录成功！' },
+  'expired':   { cls:'expired',   text:'❌ 二维码已过期' },
+};
+
+async function poll() {
+  try {
+    const resp = await fetch(STATUS_URL, { headers: {'iLink-App-ClientVersion': '1'} });
+    const data = await resp.json();
+    const status = data.status || 'wait';
+    const info = statusMap[status] || { cls:'wait', text: status };
+
+    document.getElementById('statusBox').className = 'status ' + info.cls;
+    document.getElementById('statusText').textContent = info.text;
+
+    if (status === 'confirmed') {
+      document.getElementById('spinner').style.display = 'none';
+      const box = document.getElementById('infoBox');
+      box.style.display = 'block';
+      box.innerHTML = '<p style="color:#2e7d32;font-weight:700;">🎉 扫码登录成功！</p>'
+        + '<p style="margin-top:12px;"><b>bot_token:</b></p><code style="word-break:break-all;">' + data.bot_token + '</code>'
+        + '<p style="margin-top:8px;"><b>ilink_bot_id:</b></p><code>' + data.ilink_bot_id + '</code>'
+        + '<p style="margin-top:8px;"><b>ilink_user_id:</b></p><code>' + (data.ilink_user_id || 'N/A') + '</code>'
+        + '<p style="margin-top:16px;color:#07c160;font-weight:600;">👆 复制 bot_token 填入 application.yml 的 openilink.bot-token 即可</p>';
+      return;
+    }
+    if (status === 'expired') {
+      document.getElementById('spinner').style.display = 'none';
+      document.getElementById('infoBox').style.display = 'block';
+      document.getElementById('infoBox').innerHTML = '<p style="color:#c62828;">二维码已过期，<a href="javascript:location.reload()">点击刷新</a></p>';
+      return;
+    }
+    setTimeout(poll, 1500);
+  } catch(e) {
+    setTimeout(poll, 2000);
+  }
+}
+poll();
+</script>
+</body>
+</html>
